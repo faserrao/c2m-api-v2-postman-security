@@ -1,0 +1,104 @@
+{
+  "name": "c2m-cognito-auth-app",
+  "version": "1.0.0",
+  "description": "AWS Cognito-based authentication system for C2M API",
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "test": "jest",
+    "test:unit": "jest --testMatch='**/test/unit/**/*.test.ts'",
+    "test:integration": "jest --testMatch='**/test/integration/**/*.test.ts'",
+    "test:security": "jest --testMatch='**/test/security/**/*.test.ts'",
+    "test:endpoints": "bash scripts/test-endpoints.sh",
+    "cdk": "cdk",
+    "cdk:bootstrap": "cdk bootstrap",
+    "deploy": "npm run build && cdk deploy --require-approval never",
+    "deploy:dev": "npm run build && cdk deploy --context environment=dev",
+    "deploy:prod": "npm run build && cdk deploy --context environment=prod",
+    "destroy": "cdk destroy",
+    "diff": "cdk diff",
+    "synth": "cdk synth",
+    "start:local": "sam local start-api",
+    "dynamodb:local": "docker run -p 8000:8000 amazon/dynamodb-local",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "format": "prettier --write '**/*.{ts,js,json,md}'"
+  },
+  "author": "C2M API Security Team",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.882.0",
+    "@types/aws-lambda": "^8.10.119",
+    "@types/axios": "^0.14.4",
+    "@types/jest": "^29.5.5",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20.8.0",
+    "@typescript-eslint/eslint-plugin": "^6.7.5",
+    "@typescript-eslint/parser": "^6.7.5",
+    "aws-cdk": "^2.100.0",
+    "aws-cdk-lib": "^2.100.0",
+    "axios": "^1.11.0",
+    "constructs": "^10.2.70",
+    "esbuild": "^0.19.4",
+    "eslint": "^8.51.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.0.3",
+    "ts-jest": "^29.1.1",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.2.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.427.0",
+    "@aws-sdk/client-dynamodb": "^3.427.0",
+    "@aws-sdk/client-secrets-manager": "^3.427.0",
+    "@aws-sdk/lib-dynamodb": "^3.427.0",
+    "@aws-sdk/util-dynamodb": "^3.427.0",
+    "@middy/core": "^4.6.5",
+    "@middy/error-logger": "^4.6.5",
+    "@middy/http-cors": "^4.6.5",
+    "@middy/http-error-handler": "^4.6.5",
+    "@middy/http-json-body-parser": "^4.6.5",
+    "@middy/input-output-logger": "^4.6.5",
+    "@middy/validator": "^4.6.5",
+    "aws-jwt-verify": "^4.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "uuid": "^9.0.1",
+    "zod": "^3.22.4"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/test",
+      "<rootDir>/lambda"
+    ],
+    "transform": {
+      "^.+\\.tsx?$": "ts-jest"
+    },
+    "testRegex": "(/__tests__/.*|(\\.|/)(test|spec))\\.tsx?$",
+    "moduleFileExtensions": [
+      "ts",
+      "tsx",
+      "js",
+      "jsx",
+      "json",
+      "node"
+    ],
+    "collectCoverage": true,
+    "collectCoverageFrom": [
+      "lambda/**/*.ts",
+      "lib/**/*.ts",
+      "!**/*.d.ts",
+      "!**/node_modules/**",
+      "!**/test/**"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 80,
+        "functions": 80,
+        "lines": 80,
+        "statements": 80
+      }
+    }
+  }
+}

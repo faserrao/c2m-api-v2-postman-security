@@ -1,0 +1,284 @@
+{
+  "info": {
+    "name": "C2M API - Cognito Auth Test",
+    "description": "Test collection to verify AWS Cognito authentication is working correctly",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Test Auth Flow",
+      "item": [
+        {
+          "name": "1. Get Cognito Token (Direct)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// This request bypasses the pre-request script to test Cognito directly",
+                  "console.log('Testing direct Cognito authentication...');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has access_token', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('access_token');",
+                  "    pm.expect(jsonData.access_token).to.be.a('string');",
+                  "});",
+                  "",
+                  "pm.test('Response has token_type', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('token_type');",
+                  "    pm.expect(jsonData.token_type).to.equal('Bearer');",
+                  "});",
+                  "",
+                  "pm.test('Response has expires_in', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('expires_in');",
+                  "    pm.expect(jsonData.expires_in).to.be.a('number');",
+                  "});",
+                  "",
+                  "// Store token for next request",
+                  "const jsonData = pm.response.json();",
+                  "pm.environment.set('testAccessToken', jsonData.access_token);",
+                  "console.log(`Token obtained, expires in ${jsonData.expires_in} seconds`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cognitoClientId}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cognitoClientSecret}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{cognitoScope}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://{{cognitoDomain}}/oauth2/token",
+              "protocol": "https",
+              "host": ["{{cognitoDomain}}"],
+              "path": ["oauth2", "token"]
+            },
+            "description": "Direct test of Cognito token endpoint"
+          }
+        },
+        {
+          "name": "2. Test API Call with Pre-request Script",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Request has Authorization header', function () {",
+                  "    pm.expect(pm.request.headers.has('Authorization')).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Authorization header is Bearer token', function () {",
+                  "    const authHeader = pm.request.headers.get('Authorization');",
+                  "    pm.expect(authHeader).to.match(/^Bearer .+/);",
+                  "});",
+                  "",
+                  "pm.test('API responds successfully', function () {",
+                  "    // Adjust this based on your API's actual response",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 204, 404]);",
+                  "});",
+                  "",
+                  "console.log('Pre-request script authentication test completed');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs"]
+            },
+            "description": "Tests that the pre-request script adds Cognito auth automatically"
+          }
+        },
+        {
+          "name": "3. Submit Single Document (Auth Test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Request is authenticated', function () {",
+                  "    // If we get 400 (bad request) instead of 401, auth worked",
+                  "    pm.expect(pm.response.code).to.not.equal(401);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 401) {",
+                  "    console.error('Authentication failed! Check Cognito configuration.');",
+                  "} else if (pm.response.code === 403) {",
+                  "    console.error('Forbidden! Token is valid but lacks required permissions.');",
+                  "} else {",
+                  "    console.log('Authentication successful, API responded with:', pm.response.code);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentSourceIdentifier\": {\n    \"documentId\": \"test-doc-123\"\n  },\n  \"jobOptions\": {\n    \"documentClass\": \"businessLetter\",\n    \"layout\": \"portrait\",\n    \"mailclass\": \"firstClass\",\n    \"paperType\": \"letter\",\n    \"printOption\": \"bw\",\n    \"envelope\": \"standard\"\n  },\n  \"recipientAddresses\": [\n    {\n      \"firstName\": \"Test\",\n      \"lastName\": \"User\",\n      \"address1\": \"123 Test Street\",\n      \"city\": \"Test City\",\n      \"state\": \"CA\",\n      \"zip\": \"12345\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/jobs/submit/single/doc",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs", "submit", "single", "doc"]
+            },
+            "description": "Tests authentication with an actual API endpoint"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Debug Utilities",
+      "item": [
+        {
+          "name": "Debug Auth Status",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Run debug function",
+                  "if (pm.globals.has('debugCognitoAuth')) {",
+                  "    pm.globals.get('debugCognitoAuth')();",
+                  "} else {",
+                  "    console.error('Debug function not available. Make sure the pre-request script has run.');",
+                  "}",
+                  "",
+                  "// Also show environment state",
+                  "console.log('\\n=== Environment Variables ===');",
+                  "console.log('cognitoDomain:', pm.environment.get('cognitoDomain'));",
+                  "console.log('cognitoClientId:', pm.environment.get('cognitoClientId'));",
+                  "console.log('cognitoScope:', pm.environment.get('cognitoScope'));",
+                  "console.log('apiGatewayUrl:', pm.environment.get('apiGatewayUrl'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://postman-echo.com/get",
+              "protocol": "https",
+              "host": ["postman-echo", "com"],
+              "path": ["get"]
+            },
+            "description": "Shows current auth status and configuration"
+          }
+        },
+        {
+          "name": "Clear Tokens",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Clear all tokens",
+                  "if (pm.globals.has('clearCognitoTokens')) {",
+                  "    pm.globals.get('clearCognitoTokens')();",
+                  "    console.log('Tokens cleared successfully');",
+                  "} else {",
+                  "    // Manual clear",
+                  "    pm.environment.unset('cognitoAccessToken');",
+                  "    pm.environment.unset('cognitoTokenExpiry');",
+                  "    pm.environment.unset('cognitoTokenType');",
+                  "    console.log('Tokens cleared manually');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://postman-echo.com/get",
+              "protocol": "https",
+              "host": ["postman-echo", "com"],
+              "path": ["get"]
+            },
+            "description": "Clears all stored Cognito tokens"
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    }
+  ]
+}

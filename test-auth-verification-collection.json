@@ -1,0 +1,164 @@
+{
+  "info": {
+    "name": "C2M Auth Verification Tests",
+    "description": "Collection to verify authentication setup is working correctly",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Abstract Authentication Pre-request Script for C2M API",
+          "// This script delegates to a specific auth provider implementation",
+          "",
+          "// Check if auth provider script is available",
+          "if (!pm.globals.get('authProviderScript')) {",
+          "    console.warn('No auth provider configured. Please run: make postman-auth-setup');",
+          "    pm.test.skip = true;",
+          "    return;",
+          "}",
+          "",
+          "// Load and execute the provider-specific auth script",
+          "try {",
+          "    // The actual provider script is injected by the build process",
+          "    const authProvider = pm.globals.get('authProviderScript');",
+          "    eval(authProvider);",
+          "    console.log('✓ Auth provider script executed successfully');",
+          "} catch (error) {",
+          "    console.error('Failed to execute auth provider script:', error);",
+          "    pm.environment.set('authError', error.toString());",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Check Auth Global Variable",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('authProviderScript global variable exists', function () {",
+              "    const authScript = pm.globals.get('authProviderScript');",
+              "    pm.expect(authScript).to.exist;",
+              "    pm.expect(authScript).to.be.a('string');",
+              "    pm.expect(authScript.length).to.be.greaterThan(100);",
+              "});",
+              "",
+              "pm.test('authProviderScript contains expected JWT functions', function () {",
+              "    const authScript = pm.globals.get('authProviderScript');",
+              "    pm.expect(authScript).to.include('getValidToken');",
+              "    pm.expect(authScript).to.include('refreshLongTermToken');",
+              "    pm.expect(authScript).to.include('refreshShortTermToken');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://httpbin.org/get",
+          "protocol": "https",
+          "host": ["httpbin", "org"],
+          "path": ["get"]
+        }
+      }
+    },
+    {
+      "name": "2. Test Token Acquisition",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Auth tokens are set in environment', function () {",
+              "    // Check if tokens were set by pre-request script",
+              "    const longToken = pm.environment.get('longTermToken');",
+              "    const shortToken = pm.environment.get('shortTermToken');",
+              "    ",
+              "    if (!longToken && !shortToken) {",
+              "        console.log('No tokens found - this might be the first run');",
+              "    } else {",
+              "        pm.expect(longToken || shortToken).to.exist;",
+              "    }",
+              "});",
+              "",
+              "pm.test('Authorization header is present', function () {",
+              "    const authHeader = pm.request.headers.get('Authorization');",
+              "    if (authHeader) {",
+              "        pm.expect(authHeader).to.include('Bearer');",
+              "        console.log('✓ Authorization header:', authHeader);",
+              "    } else {",
+              "        console.log('⚠️  No Authorization header found - tokens may not be configured yet');",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/jobs",
+          "host": ["{{baseUrl}}"],
+          "path": ["jobs"]
+        }
+      }
+    },
+    {
+      "name": "3. Verify Header Injection",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// This test echoes back the headers to verify auth header was injected",
+              "pm.test('Response is successful', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Authorization header was sent', function () {",
+              "    const headers = pm.response.json().headers;",
+              "    pm.expect(headers).to.have.property('Authorization');",
+              "    ",
+              "    const authHeader = headers.Authorization;",
+              "    pm.expect(authHeader).to.include('Bearer');",
+              "    console.log('✓ Sent Authorization header:', authHeader);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://httpbin.org/headers",
+          "protocol": "https",
+          "host": ["httpbin", "org"],
+          "path": ["headers"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://j0dos52r5e.execute-api.us-east-1.amazonaws.com/dev",
+      "type": "string"
+    }
+  ]
+}

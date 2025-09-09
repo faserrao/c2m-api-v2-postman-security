@@ -1,0 +1,34 @@
+# Add this to the main c2m-api-repo/Makefile
+
+# Postman Authentication Setup
+# This target configures the authProviderScript global variable needed by the abstract pre-request script
+.PHONY: postman-auth-setup
+postman-auth-setup:
+	@echo "Setting up Postman authentication provider..."
+	@# Read the JWT auth provider script
+	@JWT_PROVIDER=$$(cat postman/scripts/jwt-auth-provider.js | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | tr '\n' ' '); \
+	echo "Creating Postman setup script..."; \
+	cat > /tmp/postman-auth-setup.json <<EOF; \
+	{ \
+		"auth": { \
+			"type": "apikey", \
+			"apikey": [{ \
+				"key": "value", \
+				"value": "{{authProviderScript}}", \
+				"type": "string" \
+			}] \
+		}, \
+		"event": [{ \
+			"listen": "prerequest", \
+			"script": { \
+				"type": "text/javascript", \
+				"exec": ["pm.globals.set('authProviderScript', \`$$JWT_PROVIDER\`);"] \
+			} \
+		}] \
+	} \
+	EOF
+	@echo "To complete setup:"
+	@echo "1. Import /tmp/postman-auth-setup.json as a new collection in Postman"
+	@echo "2. Run any request in that collection once to set the global variable"
+	@echo "3. Delete the setup collection"
+	@echo "4. Your main collection's abstract pre-request script will now work"

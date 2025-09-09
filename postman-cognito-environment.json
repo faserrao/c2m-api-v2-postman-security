@@ -1,0 +1,77 @@
+{
+  "id": "cognito-env",
+  "name": "C2M API - Cognito Auth",
+  "values": [
+    {
+      "key": "cognitoDomain",
+      "value": "your-domain.auth.us-east-1.amazoncognito.com",
+      "type": "default",
+      "enabled": true,
+      "description": "Your Cognito domain (without https://)"
+    },
+    {
+      "key": "cognitoRegion",
+      "value": "us-east-1",
+      "type": "default",
+      "enabled": true,
+      "description": "AWS region where Cognito is deployed"
+    },
+    {
+      "key": "cognitoClientId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "App client ID from Cognito"
+    },
+    {
+      "key": "cognitoClientSecret",
+      "value": "",
+      "type": "secret",
+      "enabled": true,
+      "description": "App client secret from Cognito (keep this secure!)"
+    },
+    {
+      "key": "cognitoScope",
+      "value": "c2m-api/read c2m-api/write",
+      "type": "default",
+      "enabled": true,
+      "description": "Space-separated list of scopes"
+    },
+    {
+      "key": "apiGatewayUrl",
+      "value": "https://api.example.com/v1",
+      "type": "default",
+      "enabled": true,
+      "description": "Your API Gateway URL"
+    },
+    {
+      "key": "baseUrl",
+      "value": "{{apiGatewayUrl}}",
+      "type": "default",
+      "enabled": true,
+      "description": "Base URL for API requests"
+    },
+    {
+      "key": "cognitoAccessToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true,
+      "description": "Current access token (auto-populated)"
+    },
+    {
+      "key": "cognitoTokenExpiry",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Token expiry timestamp (auto-populated)"
+    },
+    {
+      "key": "cognitoTokenType",
+      "value": "Bearer",
+      "type": "default",
+      "enabled": true,
+      "description": "Token type (usually Bearer)"
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

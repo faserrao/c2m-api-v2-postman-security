@@ -1,0 +1,55 @@
+{
+  "app": "npx ts-node --prefer-ts-exts lib/app.ts",
+  "watch": {
+    "include": [
+      "**"
+    ],
+    "exclude": [
+      "README.md",
+      "cdk*.json",
+      "**/*.js",
+      "**/*.d.ts",
+      "**/*.js.map",
+      "node_modules",
+      "test"
+    ]
+  },
+  "context": {
+    "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
+    "@aws-cdk/core:checkSecretUsage": true,
+    "@aws-cdk/core:target-partitions": [
+      "aws",
+      "aws-cn"
+    ],
+    "@aws-cdk/aws-apigateway:usagePlanKeyOrderInsensitiveId": true,
+    "@aws-cdk/core:enablePartitionLiterals": true,
+    "@aws-cdk/aws-events:eventsTargetPartitionEquals": true,
+    "@aws-cdk/aws-iam:minimizePolicies": true,
+    "@aws-cdk/core:validateSnapshotRemovalPolicy": true,
+    "@aws-cdk/aws-codepipeline:crossAccountKeyAliasStackSafeResourceName": true,
+    "@aws-cdk/aws-s3:createDefaultLoggingPolicy": true,
+    "@aws-cdk/aws-sns-subscriptions:restrictSqsDescryption": true,
+    "@aws-cdk/aws-apigateway:disableCloudWatchRole": true,
+    "aws-cdk:enableDiffNoFail": true,
+    "environment": "dev",
+    "availability_zones": ["us-east-1a", "us-east-1b"],
+    "enable_monitoring": true,
+    "enable_xray": true,
+    "enable_waf": true,
+    "rate_limit_rules": {
+      "auth_endpoints": {
+        "requests_per_minute": 10,
+        "burst_limit": 20
+      },
+      "api_endpoints": {
+        "requests_per_minute": 60,
+        "burst_limit": 100
+      }
+    },
+    "token_config": {
+      "long_token_ttl_days": 30,
+      "short_token_ttl_minutes": 15,
+      "max_long_token_ttl_days": 90
+    }
+  }
+}
