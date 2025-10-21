@@ -1,173 +1,96 @@
-# C2M API V2 Security Analysis Project
+# C2M API V2 Security - User Guides
 
-## Overview
+**📖 For comprehensive documentation, see [REPOSITORY_GUIDE.md](../REPOSITORY_GUIDE.md)**
 
-This repository contains a comprehensive security analysis of the C2M API V2, a document submission and mail processing API. The analysis identifies critical security vulnerabilities and provides detailed remediation guidance.
+This directory contains documentation for the C2M API V2 JWT authentication service.
 
-## Project Structure
+---
 
-```
-c2m-api-v2-security/
-├── README.md                           # This file
-├── CLAUDE.md                          # AI assistant guidance
-├── C2M-API-V2-Security-Analysis.md    # Executive security analysis
-├── JWT-Security-Deep-Dive.md          # JWT implementation analysis
-├── Endpoint-Security-Analysis.md      # Endpoint-by-endpoint security review
-├── Payment-Security-Analysis.md       # Payment handling and PCI compliance
-└── Security-Implementation-Guide.md   # Step-by-step implementation guide
-```
+## 🚀 Quick Start
 
-## Key Findings
+**New to C2M API Security?** Start here:
 
-### Critical Issues
-1. **Payment Security**: Raw credit card data transmission (PCI non-compliant)
-2. **JWT Vulnerabilities**: Using HS256 with potential algorithm confusion
-3. **Input Validation**: Insufficient validation enabling SSRF attacks
-4. **Rate Limiting**: No rate limiting on authentication endpoints
+1. **Read [REPOSITORY_GUIDE.md](../REPOSITORY_GUIDE.md)** - Comprehensive guide with Cliff Notes section
+2. **Configure AWS credentials** - Ensure AWS CLI is set up
+3. **Deploy authentication service** - Run `npx cdk deploy` from `cognito-auth-app/`
+4. **Test authentication endpoints** - Use provided test scripts
 
-### High Priority Issues
-1. **Token Management**: Long token lifetimes (90 days) increase risk
-2. **Error Handling**: Verbose errors may leak sensitive information
-3. **Audit Logging**: Missing comprehensive security event logging
-4. **Security Headers**: Absence of standard security headers
+---
 
-## Security Documents
+## 📚 Primary Documentation
 
-### 1. [C2M API V2 Security Analysis](C2M-API-V2-Security-Analysis.md)
-- Executive summary of security posture
-- Authentication architecture overview
-- Endpoint security analysis
-- Compliance considerations
-- Quick security checklist
+### [REPOSITORY_GUIDE.md](../REPOSITORY_GUIDE.md) ⭐ **START HERE**
 
-### 2. [JWT Security Deep Dive](JWT-Security-Deep-Dive.md)
-- Detailed JWT implementation analysis
-- Algorithm confusion vulnerabilities
-- Token replay attack scenarios
-- Secure JWT configuration examples
-- Testing procedures for JWT security
+**Complete authentication service guide:**
+- 📖 **Cliff Notes** (2-page quick reference)
+- Two-token JWT system (long-term + short-term)
+- AWS Cognito + Lambda + DynamoDB architecture
+- CDK deployment procedures
+- Postman integration
+- Testing strategies
+- Troubleshooting
 
-### 3. [Endpoint Security Analysis](Endpoint-Security-Analysis.md)
-- Endpoint-by-endpoint vulnerability assessment
-- SSRF and injection attack vectors
-- Input validation requirements
-- Cross-endpoint security concerns
-- Security testing matrix
+---
 
-### 4. [Payment Security Analysis](Payment-Security-Analysis.md)
-- PCI DSS compliance gaps
-- Payment method security review
-- Tokenization requirements
-- Fraud detection recommendations
-- Compliance requirements matrix
-
-### 5. [Security Implementation Guide](Security-Implementation-Guide.md)
-- Phased implementation approach
-- Code examples for all recommendations
-- Testing procedures
-- Deployment checklist
-- Maintenance schedule
-
-## Quick Start Security Fixes
-
-### 1. Immediate Actions (Critical)
+## 🔧 Essential Commands
 
 ```bash
-# Stop accepting raw payment data
-# Update your endpoints to reject any request with creditCard.cardNumber
+# Deploy authentication stack
+cd cognito-auth-app
+npx cdk deploy
 
-# Example validation
-if (req.body.paymentDetails?.creditCard?.cardNumber) {
-  return res.status(400).json({
-    error: 'Raw card data not accepted. Use tokenized payments.'
-  });
-}
+# Test authentication
+./scripts/test-endpoints.sh
+
+# Get long-term token
+curl -X POST https://j0dos52r5e.execute-api.us-east-1.amazonaws.com/dev/auth/tokens/long \
+  -H "Content-Type: application/json" \
+  -d '{"grant_type": "client_credentials", "client_id": "test-client-123", "client_secret": "test-secret-456"}'
+
+# Exchange for short-term token
+curl -X POST https://j0dos52r5e.execute-api.us-east-1.amazonaws.com/dev/auth/tokens/short \
+  -H "Content-Type: application/json" \
+  -d '{"longTermToken": "your-long-term-token"}'
 ```
 
-### 2. Enable Rate Limiting
+See [REPOSITORY_GUIDE.md](../REPOSITORY_GUIDE.md) for complete command reference.
 
-```bash
-npm install express-rate-limit redis rate-limit-redis
+---
 
-# Apply to auth endpoints immediately
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5 // limit each IP to 5 requests per windowMs
-});
+## 🏗️ Architecture
 
-app.post('/auth/tokens/long', authLimiter, authController.login);
+Two-token JWT authentication system:
+
+```
+Client Credentials → Long-Term Token (30-90 days) → Short-Term Token (15 min) → API Access
+                            ↓                               ↓
+                       DynamoDB Storage               Used for API requests
 ```
 
-### 3. Add Security Headers
+**Key Components:**
+- AWS Cognito User Pool (client management)
+- API Gateway (auth endpoints)
+- Lambda functions (token operations)
+- DynamoDB (token storage with TTL)
 
-```bash
-npm install helmet
+See [REPOSITORY_GUIDE.md](../REPOSITORY_GUIDE.md) for detailed architecture documentation.
 
-# Apply security headers
-app.use(helmet());
-```
+---
 
-## Testing Security
+## 🗂️ Archive
 
-Run security tests from the main API directory:
+Previous versions of documentation are preserved in the `archive/` subdirectory for historical reference.
 
-```bash
-cd ../c2m-api-repo
+---
 
-# Test JWT security
-make jwt-test
+## 🆘 Getting Help
 
-# Test with mock server (includes auth)
-make prism-mock-test
+1. **Check [REPOSITORY_GUIDE.md](../REPOSITORY_GUIDE.md)** - Comprehensive troubleshooting section
+2. **Review CloudWatch logs** - Lambda function diagnostics
+3. **Test with curl** - Verify endpoints directly
+4. **Check AWS Secrets Manager** - Test credentials storage
 
-# Review security in OpenAPI spec
-grep -n "security\|bearer\|jwt" openapi/c2mapiv2-openapi-spec-final.yaml
-```
+---
 
-## Compliance Status
-
-| Standard | Current Status | Required Actions |
-|----------|---------------|------------------|
-| PCI DSS | ❌ Non-compliant | Implement tokenization, secure storage |
-| OWASP API | ⚠️ Partial | Add rate limiting, improve validation |
-| SOC 2 | ⚠️ Partial | Implement audit logging, monitoring |
-| GDPR | ⚠️ Partial | Add data retention, encryption at rest |
-
-## Security Roadmap
-
-### Phase 1: Critical Fixes (Week 1-2)
-- [ ] Implement payment tokenization
-- [ ] Fix JWT algorithm vulnerability
-- [ ] Add input validation framework
-- [ ] Enable rate limiting
-
-### Phase 2: Enhanced Security (Week 3-4)
-- [ ] Add comprehensive security headers
-- [ ] Implement audit logging
-- [ ] Deploy SSRF prevention
-- [ ] Improve error handling
-
-### Phase 3: Advanced Security (Month 2)
-- [ ] Deploy fraud detection system
-- [ ] Implement security monitoring
-- [ ] Add anomaly detection
-- [ ] Complete compliance audit
-
-## Security Contacts
-
-For security issues or questions:
-- Review the [Security Implementation Guide](Security-Implementation-Guide.md)
-- Check the main project README at `../c2m-api-repo/README.md`
-- Consult the JWT authentication guide at `../c2m-api-repo/JWT_AUTHENTICATION_README.md`
-
-## Contributing
-
-When contributing security improvements:
-1. Follow the implementation patterns in the Security Implementation Guide
-2. Add comprehensive tests for security features
-3. Update relevant documentation
-4. Ensure changes don't introduce new vulnerabilities
-
-## License
-
-This security analysis is part of the C2M API V2 project. See the main project for license information.
+*Last Updated: 2025-10-08*
+*Version: 2.0 - Consolidated into REPOSITORY_GUIDE.md*

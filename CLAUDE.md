@@ -3,12 +3,32 @@
 ## Overview
 This is the security repository for the C2M API V2 project, containing JWT authentication infrastructure and security components.
 
+**STATUS UPDATE (2025-10-11):** This repository will become THE unified authentication service for the entire C2M API V2 ecosystem, handling both M2M (machine-to-machine) and User (human) authentication.
+
 ## Repository Purpose
-This repository provides:
+
+### Current (M2M Authentication)
 - AWS CDK infrastructure for authentication system
 - JWT two-token authentication system (long-term 30-90 days + short-term 15 min)
+- Client credentials flow for API integrations
 - Postman pre-request scripts for automatic token refresh
-- Security documentation and implementation guides
+- Used by: Postman collections, future production M2M integrations
+
+### Planned (Unified Authentication Service)
+**Will be extended to include:**
+- ➕ User authentication (username/password for human users)
+- ➕ User-to-credentials mapping (each user gets unique clientId/clientSecret)
+- ➕ User management endpoints (login, logout, get credentials, rotate credentials)
+- ➕ Cognito User Pool for human accounts (in addition to existing M2M pool)
+- ➕ UserCredentials DynamoDB table (user→client mapping)
+
+**Will serve:**
+- ✅ c2m-api-repo Postman collections (M2M auth - existing)
+- ➕ click2endpoint-aws (User auth - planned)
+- ➕ click2endpoint-business-nlp (User auth - planned)
+- ➕ Future applications requiring authentication
+
+**See:** `AUTHENTICATION_CONSOLIDATION_PLAN.md` in C2M_API_v2 root for full implementation plan
 
 ## GitHub Repository
 - URL: https://github.com/faserrao/c2m-api-v2-security
@@ -68,6 +88,16 @@ This security repo is used by the main C2M API repository during:
 - Token storage uses DynamoDB with automatic TTL cleanup
 
 ## Session History
+- 2025-10-11: **Authentication Consolidation Decision** - Repository designated as unified auth service
+  - Decision made to extend this repo to handle ALL authentication (M2M + User)
+  - Will add Cognito User Pool for human users (username/password)
+  - Will add UserCredentials DynamoDB table (user→clientId/secret mapping)
+  - Will add new endpoints: /auth/user/login, /auth/user/credentials, /auth/user/me
+  - Keep existing M2M endpoints unchanged
+  - Timeline: 5-week implementation (Infrastructure→Migration→Integration→Testing→Deployment)
+  - Benefits: Single source of truth, per-user credential isolation, auto-fetch credentials, production-ready
+  - Documents created: AUTHENTICATION_CONSOLIDATION_PLAN.md, CURRENT_AUTHENTICATION_FLOW_DIAGRAM.md
+  - Next: Get approval, start Phase 1 (add Cognito User Pool + user Lambda functions)
 - 2025-09-09: Repository created and pushed to GitHub
 - 2025-09-05: Initial deployment to AWS
 - 2025-09-04: Architecture designed with provider-agnostic approach

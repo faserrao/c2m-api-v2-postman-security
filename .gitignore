@@ -58,3 +58,6 @@ samconfig.toml
 # Temporary files
 *.tmp
 *.temp
+
+# Documents
+C2M_API_V2_CREDENTIALS_REFERENCE.md
