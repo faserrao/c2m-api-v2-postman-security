@@ -23,17 +23,18 @@ This is the security repository for the C2M API V2 project, containing JWT authe
 - ➕ UserCredentials DynamoDB table (user→client mapping)
 
 **Will serve:**
-- ✅ c2m-api-repo Postman collections (M2M auth - existing)
-- ➕ click2endpoint-aws (User auth - planned)
-- ➕ click2endpoint-business-nlp (User auth - planned)
+- ✅ c2m-api-v2-postman Postman collections (M2M auth - existing)
+- ➕ c2m-api-v2-click2endpoint-developers (User auth - planned)
+- ➕ c2m-api-v2-click2endpoint-business (User auth - planned)
 - ➕ Future applications requiring authentication
 
 **See:** `AUTHENTICATION_CONSOLIDATION_PLAN.md` in C2M_API_v2 root for full implementation plan
 
 ## GitHub Repository
-- URL: https://github.com/faserrao/c2m-api-v2-security
+- URL: https://github.com/click2mail/c2m-api-v2-postman-security
 - Status: Private repository
 - Created: 2025-09-09
+- Migrated to click2mail organization: 2025-10-25
 
 ## Key Components
 
